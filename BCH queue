@@ -1,0 +1,233 @@
+function getDoctorHTML() {
+  return `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>BCH คิวห้องตรวจ</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green: #16a34a; --green-lt: #dcfce7;
+  --red: #dc2626;   --red-lt: #fee2e2;
+  --blue: #0891b2;  --blue-lt: #e0f2fe;
+  --amber: #d97706; --amber-lt: #fef3c7;
+  --slate: #1e293b; --muted: #64748b; --bg: #f0f4f8;
+}
+html, body { font-family: 'Sarabun', sans-serif; background: var(--bg); min-height: 100vh; overflow-x: hidden; user-select: none; }
+.tabs { display: flex; background: var(--slate); }
+.tab { flex: 1; padding: 14px 8px; text-align: center; font-size: 13px; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab.active { color: #38bdf8; border-bottom-color: #38bdf8; }
+.view { display: none; padding: 16px 16px 100px; }
+.view.show { display: block; }
+.room-badge { display: flex; align-items: center; justify-content: space-between; background: var(--slate); border-radius: 16px; padding: 14px 20px; margin-bottom: 16px; }
+.room-num { font-size: 12px; color: #7dd3fc; font-weight: 600; }
+.doc-name { font-size: 18px; font-weight: 800; color: #fff; }
+.count-num { font-size: 32px; font-weight: 900; color: #38bdf8; line-height: 1; text-align: right; }
+.count-label { font-size: 12px; color: #94a3b8; text-align: right; }
+.current-card { background: #fff; border-radius: 20px; padding: 20px; margin-bottom: 12px; border: 2px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+.card-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+.patient-name { font-size: 26px; font-weight: 900; color: var(--slate); margin-bottom: 4px; }
+.patient-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.queue-num { display: inline-block; background: var(--slate); color: #fff; border-radius: 10px; padding: 6px 16px; font-size: 20px; font-weight: 900; }
+.lab-tag { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; }
+.lab-ok { background: var(--green-lt); color: #14532d; }
+.lab-wait { background: var(--red-lt); color: var(--red); }
+.lab-none { background: #f1f5f9; color: var(--muted); }
+.next-card { background: var(--blue-lt); border: 2px solid #bae6fd; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+.next-label { font-size: 11px; font-weight: 700; color: var(--blue); letter-spacing: 1px; }
+.next-name { font-size: 18px; font-weight: 800; color: var(--slate); }
+.next-meta { font-size: 12px; color: var(--muted); }
+.next-badge { background: var(--blue); color: #fff; border-radius: 10px; padding: 6px 12px; font-size: 16px; font-weight: 900; }
+.btn-call { width: 100%; padding: 28px 20px; background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: none; border-radius: 20px; font-size: 26px; font-weight: 900; font-family: 'Sarabun', sans-serif; cursor: pointer; margin-bottom: 10px; box-shadow: 0 8px 32px rgba(22,163,74,.4); display: flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-call:active { opacity: .9; transform: scale(.98); }
+.btn-call.loading { background: linear-gradient(135deg, #94a3b8, #64748b); }
+.btn-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.btn-half { flex: 1; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 700; font-family: 'Sarabun', sans-serif; cursor: pointer; border: 2px solid; }
+.btn-skip { background: #fff; color: var(--amber); border-color: #fde68a; }
+.btn-done { background: #fff; color: var(--red); border-color: #fecaca; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 16px; }
+.q-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.q-header h2 { font-size: 17px; font-weight: 800; color: var(--slate); }
+.filter-row { display: flex; gap: 6px; }
+.f-btn { border: 1.5px solid #e2e8f0; background: #fff; border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--muted); font-family: 'Sarabun', sans-serif; cursor: pointer; }
+.f-btn.on { background: var(--slate); color: #fff; border-color: var(--slate); }
+.q-item { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; border: 1.5px solid #e2e8f0; display: flex; align-items: center; gap: 10px; }
+.q-item.ready { border-color: #86efac; }
+.q-item.pending { border-color: #fca5a5; }
+.q-item.called { border-color: var(--blue); background: var(--blue-lt); }
+.q-item.done { opacity: .5; }
+.q-num { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; flex-shrink: 0; }
+.q-num.ready { background: var(--green-lt); color: #14532d; }
+.q-num.pending { background: var(--red-lt); color: var(--red); }
+.q-num.called { background: var(--blue); color: #fff; }
+.q-num.done { background: #f1f5f9; color: #94a3b8; }
+.q-info { flex: 1; }
+.q-name { font-size: 15px; font-weight: 700; color: var(--slate); }
+.q-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.q-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; }
+.q-badge.ready { background: var(--green-lt); color: #14532d; }
+.q-badge.pending { background: var(--red-lt); color: var(--red); }
+.q-badge.called { background: var(--blue); color: #fff; }
+.q-badge.done { background: #f1f5f9; color: #94a3b8; }
+.reg-form { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+.reg-form label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; margin-top: 14px; }
+.reg-form label:first-child { margin-top: 0; }
+.reg-form input, .reg-form select { width: 100%; padding: 13px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 16px; font-family: 'Sarabun', sans-serif; color: var(--slate); -webkit-appearance: none; outline: none; }
+.reg-form input:focus, .reg-form select:focus { border-color: var(--blue); }
+.btn-register { width: 100%; padding: 18px; background: linear-gradient(135deg, #0891b2, #0369a1); color: #fff; border: none; border-radius: 14px; font-size: 18px; font-weight: 800; font-family: 'Sarabun', sans-serif; cursor: pointer; }
+.s-card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 12px; }
+.s-card h3 { font-size: 14px; font-weight: 800; color: var(--slate); margin-bottom: 12px; }
+.s-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+.s-row:last-child { border-bottom: none; }
+.s-label { font-size: 14px; font-weight: 600; color: var(--slate); }
+.s-sub { font-size: 11px; color: var(--muted); }
+.s-input { border: none; text-align: right; font-size: 14px; font-weight: 700; color: var(--blue); background: transparent; font-family: 'Sarabun', sans-serif; width: 160px; outline: none; }
+.s-url { width: 100%; padding: 10px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 13px; font-family: 'Sarabun', sans-serif; margin-top: 8px; outline: none; }
+.btn-tts { width: 100%; padding: 12px; margin-top: 10px; background: var(--blue-lt); color: var(--blue); border: 2px solid #bae6fd; border-radius: 10px; font-size: 14px; font-weight: 700; font-family: 'Sarabun', sans-serif; cursor: pointer; }
+.btn-refresh { width: 100%; padding: 12px; margin-top: 10px; background: var(--green-lt); color: var(--green); border: 2px solid #86efac; border-radius: 10px; font-size: 14px; font-weight: 700; font-family: 'Sarabun', sans-serif; cursor: pointer; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e2e8f0; display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+.nav-item { flex: 1; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; color: #94a3b8; }
+.nav-item.active { color: var(--slate); }
+.nav-icon { font-size: 22px; line-height: 1; }
+.nav-label { font-size: 10px; font-weight: 700; }
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--slate); color: #fff; padding: 12px 24px; border-radius: 40px; font-size: 14px; font-weight: 600; opacity: 0; transition: .3s; white-space: nowrap; z-index: 999; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.overlay { position: fixed; inset: 0; background: rgba(22,163,74,.95); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 500; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.overlay.show { opacity: 1; pointer-events: all; }
+.overlay-icon { font-size: 80px; margin-bottom: 12px; }
+.overlay-name { font-size: 34px; font-weight: 900; color: #fff; text-align: center; }
+.overlay-queue { font-size: 20px; color: #bbf7d0; font-weight: 600; margin-top: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <div class="tab active" id="tab-doctor"   onclick="switchView('doctor')">🩺 ตรวจ</div>
+  <div class="tab"        id="tab-queue"    onclick="switchView('queue')">📋 คิว</div>
+  <div class="tab"        id="tab-register" onclick="switchView('register')">➕ ลงทะเบียน</div>
+  <div class="tab"        id="tab-settings" onclick="switchView('settings')">⚙️ ตั้งค่า</div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="overlay-icon">✅</div>
+  <div class="overlay-name"  id="overlayName">-</div>
+  <div class="overlay-queue" id="overlayQueue">-</div>
+</div>
+<div class="view show" id="view-doctor">
+  <div class="room-badge">
+    <div>
+      <div class="room-num" id="roomLabel">🏥 ห้องตรวจที่ 3</div>
+      <div class="doc-name" id="docLabel">นพ.สมชาย วงศ์ดี</div>
+    </div>
+    <div>
+      <div class="count-num"   id="waitCount">-</div>
+      <div class="count-label">คนรอ</div>
+    </div>
+  </div>
+  <div class="current-card">
+    <div class="card-label">🩺 กำลังตรวจอยู่</div>
+    <div class="patient-name" id="curName">-</div>
+    <div class="patient-meta" id="curMeta">-</div>
+    <div class="queue-num"    id="curQueue">-</div>
+    <div class="lab-tag"      id="curLab"></div>
+  </div>
+  <div class="next-card" id="nextCard" style="display:none">
+    <div>
+      <div class="next-label">ถัดไป</div>
+      <div class="next-name" id="nxtName">-</div>
+      <div class="next-meta" id="nxtMeta">-</div>
+    </div>
+    <div class="next-badge" id="nxtQueue">-</div>
+  </div>
+  <button class="btn-call" id="btnCall" onclick="callNext()">
+    <span id="btnIcon">📢</span>
+    <span id="btnText">เรียกคนถัดไป</span>
+  </button>
+  <div class="btn-row">
+    <button class="btn-half btn-skip" onclick="skipCurrent()">⏭️ ข้ามคิว</button>
+    <button class="btn-half btn-done" onclick="markDone()">🏁 ตรวจเสร็จ</button>
+  </div>
+</div>
+<div class="view" id="view-queue">
+  <div class="q-header">
+    <h2>คิวทั้งหมด</h2>
+    <div class="filter-row">
+      <button class="f-btn on" onclick="setFilter('all',this)">ทั้งหมด</button>
+      <button class="f-btn"    onclick="setFilter('ready',this)">🟢 พร้อม</button>
+      <button class="f-btn"    onclick="setFilter('pending',this)">🔴 รอ Lab</button>
+    </div>
+  </div>
+  <div id="queueList"></div>
+</div>
+<div class="view" id="view-register">
+  <div class="reg-form">
+    <label>ชื่อ-นามสกุล</label>
+    <input type="text"   id="regName" placeholder="เช่น สมชาย ใจดี">
+    <label>HN</label>
+    <input type="text"   id="regHN"   placeholder="เช่น HN60999">
+    <label>อายุ</label>
+    <input type="number" id="regAge"  placeholder="เช่น 62">
+    <label>ผล Lab</label>
+    <select id="regLab">
+      <option value="none">ไม่มี Lab</option>
+      <option value="pending">รอผล Lab</option>
+      <option value="ready">Lab พร้อมแล้ว</option>
+    </select>
+    <label>LINE User ID (ถ้ามี)</label>
+    <input type="text" id="regLine" placeholder="U...">
+  </div>
+  <button class="btn-register" onclick="doRegister()">✅ ลงทะเบียนคิว</button>
+</div>
+<div class="view" id="view-settings">
+  <div class="s-card">
+    <h3>🏥 ห้องตรวจ</h3>
+    <div class="s-row">
+      <div class="s-label">พญ.สุมิตรา นันท์รุ่งโรจน์</div>
+      <input class="s-input" id="settingDoc" value="นพ.สมชาย วงศ์ดี" onchange="cfg.docName=this.value;renderDoctor()">
+    </div>
+    <div class="s-row">
+      <div class="s-label">ห้องตรวจที่ 3</div>
+      <select class="s-input" id="settingRoom" onchange="cfg.room=this.value;renderDoctor()" style="width:80px">
+        <option value="1">ห้อง 1</option>
+        <option value="2">ห้อง 2</option>
+        <option value="3" selected>ห้อง 3</option>
+        <option value="4">ห้อง 4</option>
+        <option value="5">ห้อง 5</option>
+      </select>
+    </div>
+  </div>
+  <div class="s-card">
+    <h3>☁️ Worker URL</h3>
+    <input class="s-url" id="settingURL"
+      placeholder="https://bch-queue.YOUR.workers.dev"
+      onchange="cfg.workerURL=this.value">
+    <button class="btn-refresh" onclick="loadFromWorker()">🔄 โหลดข้อมูลจาก Worker</button>
+  </div>
+  <div class="s-card">
+    <h3>🔊 เสียงเรียกคิว</h3>
+    <div class="s-row">
+      <div>
+        <div class="s-label">เปิดเสียง</div>
+        <div class="s-sub">พูดชื่อคนไข้เมื่อเรียกคิว</div>
+      </div>
+      <div style="font-size:20px;cursor:pointer" id="ttsToggle" onclick="toggleTTS()">✅</div>
+    </div>
+    <button class="btn-tts" onclick="testTTS()">🔊 ทดสอบเสียง</button>
+  </div>
+</div>
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-doctor"   onclick="switchView('doctor')"><div class="nav-icon">🩺</div><div class="nav-label">ตรวจ</div></div>
+  <div class="nav-item"        id="nav-queue"    onclick="switchView('queue')"><div class="nav-icon">📋</div><div class="nav-label">คิว</div></div>
+  <div class="nav-item"        id="nav-register" onclick="switchView('register')"><div class="nav-icon">➕</div><div class="nav-label">ลงทะเบียน</div></div>
+  <div class="nav-item"        id="nav-settings" onclick="switchView('settings')"><div class="nav-icon">⚙️</div><div class="nav-label">ตั้งค่า</div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const cfg = {
+  docName: 'นพ.สมชาย วงศ์ดี', room: '3',
+  workerURL: 'https://small-bonus-6bf4.nee4304.workers.dev', tts: true,
+};
+let queue = [
+  { queue_id:'A005', hn:'HN60001', name:'ประเสริฐ ศรีสวัสดิ์', age:'72', lab:'ready',   status:'DONE',    room:'3', date:today(), created_at:'',​​​​​​​​​​​​​​​​
